@@ -47,6 +47,7 @@ class Exec2 {
    * Reasons to use it:
    * - Sync
    * - Need to print output while running
+   * - Need to pass data to stdin (`input`)
    *
    * Limitations:
    * - Cannot return stdout/stderr (use exec, execAsync or spawnAsyncAndReturn for that)
@@ -65,6 +66,7 @@ class Exec2 {
       forceColor = hasColors,
       stdio = 'inherit',
       maxBuffer = defaultMaxBuffer,
+      input,
     } = opt
     const log = opt.log ?? true // by default log should be true, as we are printing the output
     // Copy, to not mutate the input options
@@ -74,7 +76,9 @@ class Exec2 {
 
     const r = spawnSync(cmd, opt.args, {
       encoding: 'utf8',
-      stdio,
+      // spawnSync ignores `input` unless stdin is a pipe
+      stdio: input === undefined ? stdio : withPipedStdin(stdio),
+      input,
       shell,
       cwd,
       maxBuffer,
@@ -360,6 +364,10 @@ class Exec2 {
 
 export const exec2 = new Exec2()
 
+function withPipedStdin(stdio: StdioOptions): StdioOptions {
+  return Array.isArray(stdio) ? ['pipe', ...stdio.slice(1)] : ['pipe', stdio, stdio]
+}
+
 export class SpawnError extends AppError<SpawnErrorData> {
   constructor(message: string, data: SpawnErrorData) {
     super(message, data, { name: 'SpawnError' })
@@ -383,6 +391,12 @@ export interface SpawnSyncOptions extends SpawnOptions {
    * Defaults to 10 MiB (higher than Node's own default of 1 MiB).
    */
   maxBuffer?: number
+
+  /**
+   * Written to the stdin of the process, which then is a pipe (stdout and stderr still follow
+   * `stdio`). E.g. to pass secrets without putting them on the command line or on disk.
+   */
+  input?: string | Uint8Array
 }
 
 export interface SpawnAsyncOptions extends SpawnOptions {

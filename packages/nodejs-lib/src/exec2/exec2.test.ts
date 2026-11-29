@@ -41,6 +41,20 @@ it('should throw with the exit code and command when spawn exits non-zero', () =
   )
 })
 
+it('should write input to the stdin of spawn', () => {
+  // Exits with 0 only if its stdin was "hello"
+  const args = [
+    '-e',
+    `let s = ''; process.stdin.on('data', d => (s += d)).on('end', () => process.exit(s === 'hello' ? 0 : 1))`,
+  ]
+  const stdio = silent ? 'pipe' : 'inherit'
+
+  exec2.spawn('node', { args, shell: false, stdio, input: 'hello' })
+  expect(() => exec2.spawn('node', { args, shell: false, stdio, input: 'bye' })).toThrow(
+    'spawn exited with code 1',
+  )
+})
+
 it('should return stdout from exec', () => {
   const s = exec2.exec(cmdOk)
   expect(s).toBe('hello')
