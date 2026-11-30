@@ -25,6 +25,7 @@ export interface KeySortedMapOptions<K> {
 // oxlint-disable-next-line no-unsafe-declaration-merging -- Map<K,V> workaround for oxlint TS2420 false positive
 export interface KeySortedMap<K, V> extends Map<K, V> {}
 
+// oxlint-disable-next-line no-unsafe-declaration-merging -- see the interface above
 export class KeySortedMap<K, V> {
   private readonly map: Map<K, V>
   readonly #sortedKeys: K[]

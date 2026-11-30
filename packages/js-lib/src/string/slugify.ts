@@ -61,16 +61,14 @@ function buildPatternSlug(options: any): RegExp {
   let negationSetPattern = String.raw`a-z\d`
   negationSetPattern += options.lowercase ? '' : 'A-Z'
 
-  if (options.preserveCharacters.length > 0) {
-    for (const character of options.preserveCharacters) {
-      if (character === options.separator) {
-        throw new Error(
-          `The separator character \`${options.separator}\` cannot be included in preserved characters: ${options.preserveCharacters}`,
-        )
-      }
-
-      negationSetPattern += escapeStringRegexp(character)
+  for (const character of options.preserveCharacters) {
+    if (character === options.separator) {
+      throw new Error(
+        `The separator character \`${options.separator}\` cannot be included in preserved characters: ${options.preserveCharacters}`,
+      )
     }
+
+    negationSetPattern += escapeStringRegexp(character)
   }
 
   return new RegExp(`[^${negationSetPattern}]+`, 'g')
