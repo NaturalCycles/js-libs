@@ -152,7 +152,7 @@ class Exec2 {
       }
       this.logFinish(cmd, opt, started, false)
       // oxlint-disable-next-line preserve-caught-error
-      throw new Error(`exec exited with code ${(err as any).status}: ${cmd}`)
+      throw new Error(`${execFailureReason(err as ExecSyncError, timeout)}: ${cmd}`)
     }
   }
 
@@ -363,6 +363,24 @@ class Exec2 {
 }
 
 export const exec2 = new Exec2()
+
+/**
+ * `execSync` reports a timeout as `code: 'ETIMEDOUT'`: it does not set `timedOut`,
+ * which Node sets only on async child processes.
+ */
+function execFailureReason(err: ExecSyncError, timeout: NumberOfMilliseconds | undefined): string {
+  if (err.code === 'ETIMEDOUT') return `exec timed out after ${timeout} ms`
+  // E.g. ENOBUFS when `maxBuffer` is exceeded, ENOENT when `cwd` does not exist
+  if (err.code) return `exec failed with ${err.code}`
+  if (err.signal) return `exec killed by signal ${err.signal}`
+  return `exec exited with code ${err.status}`
+}
+
+interface ExecSyncError {
+  status: number | null
+  signal: NodeJS.Signals | null
+  code?: string
+}
 
 function withPipedStdin(stdio: StdioOptions): StdioOptions {
   return Array.isArray(stdio) ? ['pipe', ...stdio.slice(1)] : ['pipe', stdio, stdio]

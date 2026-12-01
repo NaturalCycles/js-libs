@@ -15,6 +15,8 @@ const gunzipAsync = promisify(zlib.gunzip.bind(zlib))
 const zstdCompressAsync = promisify(zlib.zstdCompress.bind(zlib))
 const zstdDecompressAsync = promisify(zlib.zstdDecompress.bind(zlib))
 
+// Sync methods pass `options` through as `undefined` (no `= {}` default): Node 26.14+ skips the
+// Transform stream and returns a right-sized Buffer only when the options argument is `undefined`.
 class Zip2 {
   async decompressZstdOrInflateToString(buf: Uint8Array): Promise<string> {
     return (await this.decompressZstdOrInflate(buf)).toString()
@@ -75,7 +77,7 @@ class Zip2 {
     return await inflateAsync(buf, options)
   }
 
-  inflateSync(buf: Uint8Array, options: ZlibOptions = {}): Buffer<ArrayBuffer> {
+  inflateSync(buf: Uint8Array, options?: ZlibOptions): Buffer<ArrayBuffer> {
     return zlib.inflateSync(buf, options)
   }
 
@@ -99,7 +101,7 @@ class Zip2 {
    * gzipBuffer uses `gzip`
    * It's 9 bytes longer than `deflate`.
    */
-  gzipSync(input: string | Uint8Array, options: ZlibOptions = {}): Buffer<ArrayBuffer> {
+  gzipSync(input: string | Uint8Array, options?: ZlibOptions): Buffer<ArrayBuffer> {
     return zlib.gzipSync(input, options)
   }
 
@@ -107,7 +109,7 @@ class Zip2 {
     return await gunzipAsync(buf, options)
   }
 
-  gunzipSync(buf: Uint8Array, options: ZlibOptions = {}): Buffer<ArrayBuffer> {
+  gunzipSync(buf: Uint8Array, options?: ZlibOptions): Buffer<ArrayBuffer> {
     return zlib.gunzipSync(buf, options)
   }
 
@@ -130,18 +132,18 @@ class Zip2 {
   zstdCompressSync(
     input: Uint8Array | string,
     level?: Integer, // defaults to 3
-    options: ZstdOptions = {},
+    options?: ZstdOptions,
   ): Buffer<ArrayBuffer> {
     return zlib.zstdCompressSync(input, this.zstdLevelToOptions(level, options))
   }
 
-  zstdLevelToOptions(level: Integer | undefined, opt: ZstdOptions = {}): ZstdOptions {
+  zstdLevelToOptions(level: Integer | undefined, opt?: ZstdOptions): ZstdOptions | undefined {
     if (!level) return opt
 
     return {
       ...opt,
       params: {
-        ...opt.params,
+        ...opt?.params,
         [zlib.constants.ZSTD_c_compressionLevel]: level,
       },
     }
@@ -161,11 +163,11 @@ class Zip2 {
   /**
    * Warning! It leaks memory severely. Prefer sync.
    */
-  zstdDecompressToStringSync(input: Uint8Array, options: ZstdOptions = {}): string {
+  zstdDecompressToStringSync(input: Uint8Array, options?: ZstdOptions): string {
     return zlib.zstdDecompressSync(input, options).toString()
   }
 
-  zstdDecompressSync(input: Uint8Array, options: ZstdOptions = {}): Buffer<ArrayBuffer> {
+  zstdDecompressSync(input: Uint8Array, options?: ZstdOptions): Buffer<ArrayBuffer> {
     return zlib.zstdDecompressSync(input, options)
   }
 

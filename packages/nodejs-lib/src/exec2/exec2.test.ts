@@ -69,6 +69,29 @@ it('should throw with the exit code and command when exec exits non-zero', () =>
   )
 })
 
+it('should throw a timeout error when exec exceeds its timeout', () => {
+  const err = _expectedErrorString(() =>
+    exec2.exec(`node -e "setTimeout(() => {}, 2000)"`, { timeout: 100 }),
+  )
+  expect(err).toMatchInlineSnapshot(
+    `"Error: exec timed out after 100 ms: node -e "setTimeout(() => {}, 2000)""`,
+  )
+})
+
+it('should throw with the error code when exec exceeds maxBuffer', () => {
+  const err = _expectedErrorString(() =>
+    exec2.exec(cmdOk, { maxBuffer: 1, stdio: silent ? 'pipe' : undefined }),
+  )
+  expect(err).toMatchInlineSnapshot(
+    `"Error: exec failed with ENOBUFS: node -e "console.log('hello')""`,
+  )
+})
+
+it('should throw when the exec process is killed by a signal', () => {
+  const err = _expectedErrorString(() => exec2.exec(cmdSignal))
+  expect(isSignalTermination(err)).toBe(true)
+})
+
 it('should resolve when spawnAsync exits with code 0', async () => {
   await exec2.spawnAsync(cmdOk, { stdio: silent ? 'pipe' : 'inherit' })
   // no error
