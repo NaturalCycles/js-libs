@@ -58,6 +58,13 @@
       }
     ],
     "for-direction": "deny",
+    "func-style": [
+      "deny",
+      "declaration",
+      {
+        "allowTypeAnnotation": true
+      }
+    ],
     "getter-return": "deny",
     "guard-for-in": "deny",
     "id-denylist": ["deny", "opts"],

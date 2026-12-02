@@ -307,10 +307,12 @@ export class BaseAdminService {
   }
 }
 
-const adminInfoDisabled = (): AdminInfo => ({
-  email: 'authDisabled',
-  permissions: [],
-})
+function adminInfoDisabled(): AdminInfo {
+  return {
+    email: 'authDisabled',
+    permissions: [],
+  }
+}
 
 /**
  * @deprecated Use `AuthServiceCfg` and `FirebaseAuthServiceCfg`.

@@ -413,7 +413,8 @@ function readZip64ExtraField(
   }
   const { data } = zip64
   let index = 0
-  const next = (): number => {
+
+  function next(): number {
     if (index + 8 > data.length) {
       throw new Error('zip64 extended information extra field is too short')
     }
@@ -421,6 +422,7 @@ function readZip64ExtraField(
     index += 8
     return value
   }
+
   // Fields appear in this fixed order, but only the ones using the sentinel are present.
   if (uncompressedSize === 0xffffffff) uncompressedSize = next()
   if (compressedSize === 0xffffffff) compressedSize = next()

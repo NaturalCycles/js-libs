@@ -2,7 +2,7 @@ import { afterAll, expect, it } from 'vitest'
 import type { BackendRequest, BackendResponse } from '../server/server.model.js'
 import { expressTestService } from '../testing/index.js'
 
-const ipHandler = (req: BackendRequest, res: BackendResponse): void => {
+function ipHandler(req: BackendRequest, res: BackendResponse): void {
   res.json({ ip: req.ip })
 }
 

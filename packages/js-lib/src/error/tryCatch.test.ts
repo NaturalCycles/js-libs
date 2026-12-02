@@ -3,9 +3,11 @@ import { _TryCatch, _tryCatch } from './tryCatch.js'
 
 // oxlint-disable @typescript-eslint/await-thenable
 
-const _fnSuccess = (...args: any[]): any => args
+function _fnSuccess(...args: any[]): any {
+  return args
+}
 
-const _fnError = (): never => {
+function _fnError(): never {
   throw new Error('fail')
 }
 

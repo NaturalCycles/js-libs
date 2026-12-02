@@ -33,7 +33,11 @@ it('should resolve the job results and reject with a job error', async () => {
 it('should reject a queued job without an unhandled rejection', async () => {
   const q = new PQueue({ concurrency: 2 })
   const unhandled: unknown[] = []
-  const onUnhandled = (err: unknown): void => void unhandled.push(err)
+
+  function onUnhandled(err: unknown): void {
+    void unhandled.push(err)
+  }
+
   process.on('unhandledRejection', onUnhandled)
 
   try {
@@ -58,7 +62,8 @@ it('should reject a queued job without an unhandled rejection', async () => {
 it('should run the same function each time it is pushed', async () => {
   const q = new PQueue({ concurrency: 1 })
   let n = 0
-  const fn = async (): Promise<number> => {
+
+  async function fn(): Promise<number> {
     await pDelay(1)
     return ++n
   }

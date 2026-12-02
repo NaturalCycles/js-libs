@@ -725,7 +725,11 @@ class LocalDateFactory {
    */
   sort(items: LocalDate[], opt: SortOptions = {}): LocalDate[] {
     const mod = opt.dir === 'desc' ? -1 : 1
-    const cmp = (a: LocalDate, b: LocalDate): number => a.compare(b) * mod
+
+    function cmp(a: LocalDate, b: LocalDate): number {
+      return a.compare(b) * mod
+    }
+
     return opt.mutate ? items.sort(cmp) : items.toSorted(cmp)
   }
 

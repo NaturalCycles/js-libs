@@ -5,7 +5,11 @@ import { PGradualQueue } from './pGradualQueue.js'
 it('should reject a queued job without an unhandled rejection', async () => {
   const q = new PGradualQueue({ concurrency: 2, warmupSeconds: 0 })
   const unhandled: unknown[] = []
-  const onUnhandled = (err: unknown): void => void unhandled.push(err)
+
+  function onUnhandled(err: unknown): void {
+    void unhandled.push(err)
+  }
+
   process.on('unhandledRejection', onUnhandled)
 
   try {
@@ -29,7 +33,8 @@ it('should reject a queued job without an unhandled rejection', async () => {
 it('should run the same function each time it is pushed', async () => {
   const q = new PGradualQueue({ concurrency: 1, warmupSeconds: 0 })
   let n = 0
-  const fn = async (): Promise<number> => {
+
+  async function fn(): Promise<number> {
     await pDelay(1)
     return ++n
   }

@@ -66,10 +66,10 @@ export function _tryCatch<T extends AnyFunction>(fn: T, opt: TryCatchOptions = {
   } as any
 }
 
-export const _TryCatch =
-  (opt: TryCatchOptions = {}): MethodDecorator =>
-  (_target, _key, descriptor) => {
+export function _TryCatch(opt: TryCatchOptions = {}): MethodDecorator {
+  return (_target, _key, descriptor) => {
     const originalFn = descriptor.value
     descriptor.value = _tryCatch(originalFn as any, opt)
     return descriptor
   }
+}

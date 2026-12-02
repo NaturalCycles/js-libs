@@ -44,7 +44,7 @@ export function _defineLazyProperty<OBJ extends AnyObject>(
   propertyName: keyof OBJ,
   fn: AnyFunction,
 ): OBJ {
-  const define = (value: any): void => {
+  function define(value: any): void {
     Object.defineProperty(obj, propertyName, { value, enumerable: true, writable: true })
   }
 

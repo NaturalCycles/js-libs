@@ -25,7 +25,7 @@ export function _memoized<FN extends AnyFunction>(
 
   const cache = cacheFactory()
 
-  const memoizedFn = function (this: any, ...args: MaybeParameters<FN>): FN {
+  function memoizedFn(this: any, ...args: MaybeParameters<FN>): FN {
     const ctx = this
     const cacheKey = cacheKeyFn(args)
 

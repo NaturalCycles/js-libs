@@ -53,9 +53,8 @@ export interface AsyncMemoInstance {
  * Implementation is more complex than `@_Memo`, because it needs to handle "in-flight" Promises
  * while waiting for cache to resolve, to prevent "async swarm" issue.
  */
-export const _AsyncMemo =
-  <FN>(opt: AsyncMemoOptions<FN> = {}): MethodDecorator<FN> =>
-  (target, key, descriptor) => {
+export function _AsyncMemo<FN>(opt: AsyncMemoOptions<FN> = {}): MethodDecorator<FN> {
+  return (target, key, descriptor) => {
     _assertTypeOf<AnyFunction>(
       descriptor.value,
       'function',
@@ -171,6 +170,7 @@ export const _AsyncMemo =
 
     return descriptor
   }
+}
 
 /**
  Call it on a method that is decorated with `@_AsyncMemo` to get access to additional functions,

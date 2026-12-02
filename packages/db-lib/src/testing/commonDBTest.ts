@@ -40,7 +40,9 @@ export async function runCommonDBTest(
   _deepFreeze(items)
   const item1 = items[0]!
 
-  const queryAll = (): DBQuery<TestItemDBM> => DBQuery.create<TestItemDBM>(TEST_TABLE)
+  function queryAll(): DBQuery<TestItemDBM> {
+    return DBQuery.create<TestItemDBM>(TEST_TABLE)
+  }
 
   beforeAll(async () => {
     // Tests in this suite are not isolated: a failed run can leave rows behind for the next run

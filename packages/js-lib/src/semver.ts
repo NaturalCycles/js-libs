@@ -138,7 +138,11 @@ class SemverFactory {
    */
   sort(items: Semver[], opt: SortOptions = {}): Semver[] {
     const mod = opt.dir === 'desc' ? -1 : 1
-    const cmp = (a: Semver, b: Semver): number => a.compare(b) * mod
+
+    function cmp(a: Semver, b: Semver): number {
+      return a.compare(b) * mod
+    }
+
     return opt.mutate ? items.sort(cmp) : items.toSorted(cmp)
   }
 }

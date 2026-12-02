@@ -385,7 +385,10 @@ it('should accept sync functions and reject async ones as SyncFunction', () => {
   expect(syncVoid()).toBeUndefined()
 
   // Async functions are NOT assignable to SyncFunction
-  const asyncFn = async (): Promise<string> => 'hello'
+  async function asyncFn(): Promise<string> {
+    return 'hello'
+  }
+
   // @ts-expect-error async function returns Promise, not assignable to SyncFunction
   const __rejectAsync: SyncFunction<string> = asyncFn
 })
@@ -396,7 +399,10 @@ it('should accept sync functions and reject async ones as AnySyncFunction', () =
   expect(syncFn(1, 2)).toBe(3)
 
   // Async functions are NOT assignable to AnySyncFunction
-  const asyncFn = async (x: number): Promise<number> => x * 2
+  async function asyncFn(x: number): Promise<number> {
+    return x * 2
+  }
+
   // @ts-expect-error async function returns Promise, not assignable to AnySyncFunction
   const __rejectAsync: AnySyncFunction<number> = asyncFn
 })

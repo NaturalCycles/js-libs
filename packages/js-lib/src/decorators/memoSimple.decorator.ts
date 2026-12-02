@@ -31,9 +31,8 @@ export interface MemoOpts {
  *
  * Supports dropping it's cache by calling .dropCache() method of decorated function (useful in unit testing).
  */
-export const memoSimple =
-  (opt: MemoOpts = {}): MethodDecorator =>
-  (target, key, descriptor) => {
+export function memoSimple(opt: MemoOpts = {}): MethodDecorator {
+  return (target, key, descriptor) => {
     if (typeof descriptor.value !== 'function') {
       throw new TypeError('Memoization can be applied only to methods')
     }
@@ -43,17 +42,17 @@ export const memoSimple =
 
     // todo: optimization disabled until "default arg value" use case is solved (see memo.decorator.test.ts)
     /*
-  let cache: MemoCache
-
-  // Function with 0 arguments
-  if (!originalFn.length) {
-    cache = new SingleValueMemoCache()
-  } else {
-    // Function with > 0 arguments
-    cache = new MapMemoCache()
-    // cache = new ObjectMemoCache()
-  }
-   */
+    let cache: MemoCache
+  
+    // Function with 0 arguments
+    if (!originalFn.length) {
+      cache = new SingleValueMemoCache()
+    } else {
+      // Function with > 0 arguments
+      cache = new MapMemoCache()
+      // cache = new ObjectMemoCache()
+    }
+     */
     const cache: MemoCache = new MapMemoCache()
 
     const { logger = consoleLogger } = opt
@@ -79,3 +78,4 @@ export const memoSimple =
 
     return descriptor
   }
+}

@@ -433,8 +433,11 @@ describe('getAllExperimentsWithBucketsNoCache', () => {
     await experimentsDAO.save(mockExperiment({ key: 'live' }))
     await experimentsDAO.save(mockExperiment({ key: 'gone', deleted: true }))
 
-    const getKeys = async (opt?: GetAllExperimentsOpts): Promise<string[]> =>
-      (await abba.getAllExperimentsWithBucketsNoCache(opt)).map(experiment => experiment.key).sort()
+    async function getKeys(opt?: GetAllExperimentsOpts): Promise<string[]> {
+      return (await abba.getAllExperimentsWithBucketsNoCache(opt))
+        .map(experiment => experiment.key)
+        .sort()
+    }
 
     expect(await getKeys()).toEqual(['gone', 'live'])
     expect(await getKeys({ includeDeleted: true })).toEqual(['gone', 'live'])

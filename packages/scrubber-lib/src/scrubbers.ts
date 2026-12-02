@@ -670,7 +670,7 @@ export const defaultScrubbersSQL: ScrubbersSQLMap = {
   zipScrubber: zipScrubberSQL,
 }
 
-const wrapIfMatchSQL = (ifMatch: string | undefined, expression: string): string => {
+function wrapIfMatchSQL(ifMatch: string | undefined, expression: string): string {
   if (ifMatch === undefined) return expression
   return `CASE WHEN REGEXP_LIKE(${sqlValueToReplace}, '${ifMatch}') THEN ${expression} ELSE ${sqlValueToReplace} END`
 }

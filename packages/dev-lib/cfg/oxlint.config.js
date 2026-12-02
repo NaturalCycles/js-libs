@@ -96,6 +96,9 @@ export const sharedConfig = {
     'no-useless-assignment': 0, // flags intentional dead stores, e.g. `arr = []` to release memory
     'no-nested-ternary': 2,
     'object-shorthand': 2,
+    // `function` declarations are hoisted, so helpers can sit below their callers. A type-annotated
+    // const (`const handler: RequestHandler = …`) stays allowed. No autofix
+    'func-style': [2, 'declaration', { allowTypeAnnotation: true }],
     'vitest/valid-title': [2, { mustMatch: { it: '^should ' } }],
     // Allows a bare `return` in map/filter/find callbacks, but not falling off the end
     'array-callback-return': [2, { allowImplicit: true }],

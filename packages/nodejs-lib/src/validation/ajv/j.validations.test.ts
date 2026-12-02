@@ -2838,7 +2838,10 @@ describe('object', () => {
       const schema1 = j.object<{ foo: string | null }>({ foo: j.string().nullable() })
       const schema2 = schema1.extend({ bar: j.number().optional() })
 
-      const fn = () => AjvSchema.create(schema2)
+      function fn() {
+        return AjvSchema.create(schema2)
+      }
+
       expect(fn).toThrow(
         'The schema must be type checked against a type or interface, using the `.isOfType()` helper in `j`.',
       )
@@ -3081,7 +3084,9 @@ describe('object', () => {
 
       const shuSchema = fooSchema.concat(barSchema)
 
-      const fn = () => AjvSchema.create(shuSchema)
+      function fn() {
+        return AjvSchema.create(shuSchema)
+      }
 
       expect(fn).toThrow(
         'The schema must be type checked against a type or interface, using the `.isOfType()` helper in `j`.',
@@ -3748,7 +3753,9 @@ describe('object', () => {
     it('should throw without `.isOfType` check', () => {
       const schema = j.object.withEnumKeys(['a', 'b', 1], j.number().optional())
 
-      const fn = () => AjvSchema.create(schema)
+      function fn() {
+        return AjvSchema.create(schema)
+      }
 
       expect(fn).toThrow(
         'The schema must be type checked against a type or interface, using the `.isOfType()` helper in `j`.',
@@ -3903,7 +3910,9 @@ describe('object', () => {
     it('should throw without `.isOfType` check', () => {
       const schema = j.object.stringMap(j.number())
 
-      const fn = () => AjvSchema.create(schema)
+      function fn() {
+        return AjvSchema.create(schema)
+      }
 
       expect(fn).toThrow(
         'The schema must be type checked against a type or interface, using the `.isOfType()` helper in `j`.',

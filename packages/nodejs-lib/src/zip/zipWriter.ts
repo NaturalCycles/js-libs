@@ -413,14 +413,17 @@ export class ZipWriter implements AsyncDisposable {
         this.out.off('drain', onDrain)
         this.out.off('error', onError)
       }
-      const onDrain = (): void => {
+
+      function onDrain(): void {
         cleanup()
         resolve()
       }
-      const onError = (err: Error): void => {
+
+      function onError(err: Error): void {
         cleanup()
         reject(err)
       }
+
       this.out.once('drain', onDrain)
       this.out.once('error', onError)
     })
