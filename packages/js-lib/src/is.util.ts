@@ -4,10 +4,21 @@ type Nullish<T> = T extends NullishValue ? T : never
 type Truthy<T> = T extends FalsyValue ? never : T
 type Falsy<T> = T extends FalsyValue ? T : never
 
-export const _isNull = <T>(v: T): v is T extends null ? T : never => v === null
-export const _isUndefined = <T>(v: T): v is T extends undefined ? T : never => v === undefined
-export const _isNullish = <T>(v: T): v is Nullish<T> => v === undefined || v === null
-export const _isNotNullish = <T>(v: T): v is NonNullable<T> => v !== undefined && v !== null
+export function _isNull<T>(v: T): v is T extends null ? T : never {
+  return v === null
+}
+
+export function _isUndefined<T>(v: T): v is T extends undefined ? T : never {
+  return v === undefined
+}
+
+export function _isNullish<T>(v: T): v is Nullish<T> {
+  return v === undefined || v === null
+}
+
+export function _isNotNullish<T>(v: T): v is NonNullable<T> {
+  return v !== undefined && v !== null
+}
 
 /**
  * Same as Boolean, but with correct type output.
@@ -20,8 +31,13 @@ export const _isNotNullish = <T>(v: T): v is NonNullable<T> => v !== undefined &
  * [1, 2, undefined].filter(_isTruthy)
  * // => [1, 2]
  */
-export const _isTruthy = <T>(v: T): v is Truthy<T> => !!v
-export const _isFalsy = <T>(v: T): v is Falsy<T> => !v
+export function _isTruthy<T>(v: T): v is Truthy<T> {
+  return !!v
+}
+
+export function _isFalsy<T>(v: T): v is Falsy<T> {
+  return !v
+}
 
 /**
  * Returns true if item is Object, not null and not Array.

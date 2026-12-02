@@ -97,7 +97,7 @@ export async function pMap<IN, OUT>(
   let currentIndex = 0
 
   return await new Promise<OUT[]>((resolve, reject) => {
-    const next = (): void => {
+    function next(): void {
       if (isSettled) {
         return
       }

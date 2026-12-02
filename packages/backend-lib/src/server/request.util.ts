@@ -58,4 +58,6 @@ function sanitizePath(path: string): string {
   return path.replaceAll(UNSAFE_PATH_CHAR, '_')
 }
 
-const identity = (path: string): string => path
+function identity(path: string): string {
+  return path
+}

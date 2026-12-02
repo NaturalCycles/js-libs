@@ -1,6 +1,6 @@
 import { AppError } from '@naturalcycles/js-lib/error/error.util.js'
 
-export const mockAllKindsOfThings = (): any[] => {
+export function mockAllKindsOfThings(): any[] {
   const errorWithCode = new Error('Error with code')
   Object.assign(errorWithCode, {
     code: `auth/forbidden`,

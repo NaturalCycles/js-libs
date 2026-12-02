@@ -27,7 +27,7 @@ export function _memoizedAsync<FN extends AnyAsyncFunction>(
 
   const cache = cacheFactory()
 
-  const memoizedFn = async function (this: any, ...args: MaybeParameters<FN>): Promise<any> {
+  async function memoizedFn(this: any, ...args: MaybeParameters<FN>): Promise<any> {
     const ctx = this
     const cacheKey = cacheKeyFn(args)
     // MISS, so that a failed cache `get` is a miss too (and not a cached `undefined`)

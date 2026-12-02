@@ -15,7 +15,10 @@ export function convertHrtime(hrtime: [number, number]): Record<string, number> 
 
 export function timeSpan(): () => number {
   const start: [number, number] = process.hrtime()
-  const end = (type: string): number => convertHrtime(process.hrtime(start))[type]!
+
+  function end(type: string): number {
+    return convertHrtime(process.hrtime(start))[type]!
+  }
 
   const ret: any = () => end('milliseconds')
   ret.rounded = () => Math.round(end('milliseconds'))

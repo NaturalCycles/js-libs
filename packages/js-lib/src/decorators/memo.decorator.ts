@@ -63,9 +63,8 @@ export interface MemoInstance {
  * http://inlehmansterms.net/2015/03/01/javascript-memoization/
  * https://community.risingstack.com/the-worlds-fastest-javascript-memoization-library/
  */
-export const _Memo =
-  <FN>(opt: MemoOptions<FN> = {}): MethodDecorator<FN> =>
-  (target, key, descriptor) => {
+export function _Memo<FN>(opt: MemoOptions<FN> = {}): MethodDecorator<FN> {
+  return (target, key, descriptor) => {
     _assertTypeOf<AnyFunction>(
       descriptor.value,
       'function',
@@ -144,6 +143,7 @@ export const _Memo =
 
     return descriptor
   }
+}
 
 /**
  Call it on a method that is decorated with `@_Memo` to get access to additional functions,

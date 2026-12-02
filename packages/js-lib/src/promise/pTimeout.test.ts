@@ -5,13 +5,19 @@ import { pDelay } from './pDelay.js'
 import { pTimeout, pTimeoutFn } from './pTimeout.js'
 
 it('should resolve with the result when pTimeoutFn finishes in time', async () => {
-  const fn = async (name: string): Promise<string> => await pDelay(10, `hello ${name}`)
+  async function fn(name: string): Promise<string> {
+    return await pDelay(10, `hello ${name}`)
+  }
+
   const decoratedFn = pTimeoutFn(fn, { timeout: 100 })
   expect(await decoratedFn('world')).toBe('hello world')
 })
 
 it('should reject with a TimeoutError named after the function from pTimeoutFn', async () => {
-  const fn = (): Promise<void> => pDelay(100)
+  async function fn(): Promise<void> {
+    return pDelay(100)
+  }
+
   const decoratedFn = pTimeoutFn(fn, { timeout: 10 })
   const err = await pExpectedError(decoratedFn(), TimeoutError)
   expect(err).toMatchInlineSnapshot(`[TimeoutError: "fn" timed out after 10 ms]`)
@@ -19,7 +25,10 @@ it('should reject with a TimeoutError named after the function from pTimeoutFn',
 })
 
 it('should use the custom name and the onTimeout error or result in pTimeoutFn', async () => {
-  const fn = (): Promise<void> => pDelay(100)
+  async function fn(): Promise<void> {
+    return pDelay(100)
+  }
+
   const decoratedFn = pTimeoutFn(fn, { timeout: 10, name: 'custom name' })
   const err = await pExpectedError(decoratedFn(), TimeoutError)
   expect(err).toMatchInlineSnapshot(`[TimeoutError: "custom name" timed out after 10 ms]`)

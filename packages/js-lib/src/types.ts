@@ -182,7 +182,9 @@ export const _passUndefinedMapper: IndexedMapper<any, void> = () => undefined
 /**
  * Function that does nothings and returns `undefined`.
  */
-export const _noop = (..._args: any[]): undefined => undefined
+export function _noop(..._args: any[]): undefined {
+  return undefined
+}
 
 export type Predicate<T> = (item: T, index: number) => boolean
 export type AsyncPredicate<T> = (item: T, index: number) => PromiseLike<boolean>

@@ -51,14 +51,16 @@ it('should run at most 2 jobs at once with concurrency 2', async () => {
   const maxConcurrent = { current: 0, max: 0 }
   const inFlight = { count: 0 }
 
-  const createJob = (id: number) => async () => {
-    inFlight.count++
-    maxConcurrent.current++
-    maxConcurrent.max = Math.max(maxConcurrent.max, maxConcurrent.current)
-    await pDelay(20)
-    maxConcurrent.current--
-    inFlight.count--
-    return id
+  function createJob(id: number) {
+    return async () => {
+      inFlight.count++
+      maxConcurrent.current++
+      maxConcurrent.max = Math.max(maxConcurrent.max, maxConcurrent.current)
+      await pDelay(20)
+      maxConcurrent.current--
+      inFlight.count--
+      return id
+    }
   }
 
   const promises = [
@@ -407,7 +409,8 @@ it('should keep running queued jobs after a job throws synchronously with SUPPRE
   })
   let executed = false
 
-  const syncThrow = (): Promise<void> => {
+  // oxlint-disable-next-line typescript/promise-function-async -- the job must throw synchronously
+  function syncThrow(): Promise<void> {
     throw new Error('sync throw')
   }
 

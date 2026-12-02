@@ -299,13 +299,15 @@ it('should retry a 429 after its retry-after delay and return the final response
     debug: true,
   })
 
-  const badResponse = (): Response =>
-    new Response('429 rate limited', {
+  function badResponse(): Response {
+    return new Response('429 rate limited', {
       status: 429,
       headers: {
         'retry-after': '2',
       },
     })
+  }
+
   vi.spyOn(Fetcher, 'callNativeFetch')
     .mockResolvedValueOnce(badResponse())
     .mockResolvedValueOnce(badResponse())
@@ -328,13 +330,14 @@ it('should retry a 429 at its retry-after date and return the final response', a
     debug: true,
   })
 
-  const badResponse = (): Response =>
-    new Response('429 rate limited', {
+  function badResponse(): Response {
+    return new Response('429 rate limited', {
       status: 429,
       headers: {
         'retry-after': localTime.now().plus(2, 'second').toDate().toString(),
       },
     })
+  }
 
   vi.spyOn(Fetcher, 'callNativeFetch')
     .mockImplementationOnce(async () => badResponse())

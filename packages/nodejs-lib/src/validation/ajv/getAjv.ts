@@ -454,7 +454,7 @@ export function createAjv(opt?: Options): Ajv2020 {
       const valid = gen.name('valid')
 
       gen.forIn('key', data, key => {
-        const checkKey = (): void => {
+        function checkKey(): void {
           cxt.subschema(
             {
               keyword: 'keySchema',

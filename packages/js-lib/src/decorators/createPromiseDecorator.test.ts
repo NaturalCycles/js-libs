@@ -13,13 +13,14 @@ const thenFn = vi.fn<(r: any) => any>(r => r.res)
 const catchFn = vi.fn<(r: any) => any>()
 const finallyFn = vi.fn<() => void>()
 
-const DummyDecorator = (): MethodDecorator =>
-  _createPromiseDecorator({
+function DummyDecorator(): MethodDecorator {
+  return _createPromiseDecorator({
     decoratorName: 'Dummy',
   })
+}
 
-const Loader = (params: LoaderDecoratorParams): MethodDecorator =>
-  _createPromiseDecorator(
+function Loader(params: LoaderDecoratorParams): MethodDecorator {
+  return _createPromiseDecorator(
     {
       decoratorName: 'Loader',
       beforeFn,
@@ -29,6 +30,7 @@ const Loader = (params: LoaderDecoratorParams): MethodDecorator =>
     },
     params,
   )
+}
 
 class C {
   @Loader({ type: 'MY_TYPE' })

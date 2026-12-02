@@ -3,10 +3,11 @@ import { expect, it } from 'vitest'
 import { _stringify } from '../string/stringify.js'
 import { _anyToErrorObject, AppError } from './error.util.js'
 
-const throwAppError = (): never => {
+function throwAppError(): never {
   throw new AppError('error')
 }
-const throwAppErrorAsync = async (): Promise<never> => {
+
+async function throwAppErrorAsync(): Promise<never> {
   throw new AppError('error')
 }
 

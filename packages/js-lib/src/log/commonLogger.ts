@@ -1,5 +1,7 @@
 // copy-pasted to avoid weird circular dependency
-const _noop = (..._args: any[]): undefined => undefined
+function _noop(..._args: any[]): undefined {
+  return undefined
+}
 
 /**
  * These levels follow console.* naming,
@@ -76,8 +78,9 @@ export interface CommonLogger {
  * after the logger is created (e.g a request context whose user is resolved later).
  */
 export function commonLoggerCreate(sink: LogSink, context?: () => LogData): CommonLogger {
-  const emit = (level: CommonLogLevel, [input, data]: CommonLogArgs): void =>
+  function emit(level: CommonLogLevel, [input, data]: CommonLogArgs): void {
     sink({ ...context?.(), ...toLogData(input, data), level })
+  }
 
   return {
     debug: (...args) => emit('debug', args),

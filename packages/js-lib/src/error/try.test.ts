@@ -3,8 +3,11 @@ import { _assert } from './assert.js'
 import { AppError, HttpRequestError, UnexpectedPassError } from './error.util.js'
 import { _expectedError, _try, pExpectedError, pExpectedErrorString, pTry } from './try.js'
 
-const okFunction = (v = 1): { result: number } => ({ result: v })
-const errFunction = (): never => {
+function okFunction(v = 1): { result: number } {
+  return { result: v }
+}
+
+function errFunction(): never {
   throw new AppError('oj')
 }
 
@@ -30,8 +33,11 @@ it('should return [null, result] on success and [error, null] on throw', () => {
   expect(v).toBeNull()
 })
 
-const createOkPromise = async (v = 1): Promise<{ result: number }> => ({ result: v })
-const createErrorPromise = async (): Promise<never> => {
+async function createOkPromise(v = 1): Promise<{ result: number }> {
+  return { result: v }
+}
+
+async function createErrorPromise(): Promise<never> {
   throw new AppError('oj')
 }
 

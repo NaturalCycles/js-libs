@@ -543,7 +543,11 @@ function lostPointBlocks(modules: boolean[][]): number {
 function lostPointFinderLike(modules: boolean[][]): number {
   const size = modules.length
   let lostPoint = 0
-  const isDark = (r: number, c: number): boolean => modules[r]![c] === true
+
+  function isDark(r: number, c: number): boolean {
+    return modules[r]![c] === true
+  }
+
   for (let row = 0; row < size; row++) {
     for (let col = 0; col < size - 6; col++) {
       if (
