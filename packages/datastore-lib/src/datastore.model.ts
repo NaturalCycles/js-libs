@@ -23,6 +23,20 @@ export interface DatastoreDBCfg extends DatastoreOptions {
    */
   projectId?: string
 
+  /**
+   * Service account (or authorized user) credentials,
+   * e.g `JSON.parse(SECRET_GCP_SERVICE_ACCOUNT)`. Passed as-is to the Datastore client.
+   *
+   * Upstream `DatastoreOptions.credentials` is deprecated, because it does not validate
+   * credential configs. The risk is in accepting a config from a source you don't control.
+   * Only pass credentials that come from your own secrets.
+   *
+   * This JSDoc intentionally has its own tag. JSDoc tags are inherited from the base declaration
+   * only when the overriding declaration has no tags, so usages of `DatastoreDBCfg.credentials`
+   * don't inherit the upstream `@deprecated` tag.
+   *
+   * @see https://cloud.google.com/docs/authentication/external/externally-sourced-credentials
+   */
   credentials?: DatastoreCredentials
 
   /**
