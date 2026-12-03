@@ -5,6 +5,7 @@ import {
   abortSignalTimeoutOrUndefined,
   createAbortableSignal,
   polyfilledAbortSignalAny,
+  polyfilledAbortSignalTimeout,
 } from './abort.js'
 
 afterEach(() => {
@@ -37,6 +38,21 @@ describe('abortSignalTimeoutOrUndefined', () => {
 
   it('should return undefined when ms is 0', () => {
     expect(abortSignalTimeoutOrUndefined(0)).toBeUndefined()
+  })
+})
+
+describe('polyfilledAbortSignalTimeout', () => {
+  it('should abort with a TimeoutError after the given ms', () => {
+    vi.useFakeTimers()
+    const signal = polyfilledAbortSignalTimeout(1000)
+
+    vi.advanceTimersByTime(999)
+    expect(signal.aborted).toBe(false)
+
+    vi.advanceTimersByTime(1)
+    expect(signal.aborted).toBe(true)
+    expect(signal.reason).toBeInstanceOf(DOMException)
+    expect(signal.reason.name).toBe('TimeoutError')
   })
 })
 

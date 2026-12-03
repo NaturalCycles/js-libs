@@ -75,7 +75,7 @@ export function _averageWeighted(values: readonly number[], weights: readonly nu
  * // 3
  */
 export function _percentile(values: readonly number[], pc: number): number {
-  const sorted = values.toSorted(comparators.numericAsc)
+  const sorted = values.slice().sort(comparators.numericAsc)
 
   // Floating pos in the range of [0; length - 1]
   const pos = ((values.length - 1) * pc) / 100
@@ -95,7 +95,7 @@ export function _percentiles(
 ): Record<number, number> {
   const r = {} as Record<number, number>
 
-  const sorted = values.toSorted(comparators.numericAsc)
+  const sorted = values.slice().sort(comparators.numericAsc)
 
   for (const pc of pcs) {
     // Floating pos in the range of [0; length - 1]
@@ -120,7 +120,7 @@ export function _percentiles(
  * // 2.5
  */
 export function _median(values: readonly number[]): number {
-  const sorted = values.toSorted(comparators.numericAsc)
+  const sorted = values.slice().sort(comparators.numericAsc)
   const len = sorted.length
   const mid = Math.floor(len / 2)
   return len % 2 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2

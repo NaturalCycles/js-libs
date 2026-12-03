@@ -59,7 +59,9 @@ js-lib also runs in browsers, with a support floor of iOS Safari 16.7+ and Chrom
 packages are Node-only (see `engines.node`).
 
 - Use APIs available at the floor directly, without feature detection or fallbacks (e.g.
-  `AggregateError`, `AbortSignal.timeout`, `Object.hasOwn`, `structuredClone`, `Array#toSorted`).
+  `AggregateError`, `Object.hasOwn`, `structuredClone`).
+- Below the floor, add a fallback only when it costs a few lines and sits on a path that browsers
+  hit on every page, e.g. `AbortSignal.timeout` in Fetcher, see `abortSignalTimeout()`.
 - APIs newer than the floor need a fallback in js-lib: e.g. `AbortSignal.any`, `Array.fromAsync`,
   `Response#bytes`, `Promise.withResolvers`, `Object.groupBy`, Set methods, iterator helpers,
   `Symbol.dispose`. TypeScript won't catch these, as `lib` is `esnext`.
@@ -68,12 +70,13 @@ packages are Node-only (see `engines.node`).
 
 - **Shallow array copy:** prefer `arr.slice()` over `[...arr]`. Slice uses an optimized internal
   path in V8; spread goes through the iterator protocol and is slightly slower.
-- **Non-mutating sort/reverse:** prefer `arr.toSorted(cmp)` over `arr.slice().sort(cmp)` and
-  `arr.toReversed()` over `arr.slice().reverse()`. Single allocation, clearer intent. Same for
-  `arr.toSpliced(...)`.
-- **Mutating fast-path:** when an API supports `opt.mutate`, branch the sort:
+- **Non-mutating sort/reverse/splice:** use `arr.slice().sort(cmp)` and `arr.slice().reverse()`, not
+  `toSorted`, `toReversed` or `toSpliced`. Those throw below Safari 16 and Chrome 110, and browsers
+  like iOS 15 still run js-lib. In Node 26, `slice().reverse()` is 8-30% faster than `toReversed()`,
+  and `slice().sort()` is within 5% of `toSorted()`.
+- **Mutating fast-path:** when an API supports `opt.mutate`, branch the copy:
   ```ts
-  return opt.mutate ? items.sort(cmp) : items.toSorted(cmp)
+  return opt.mutate ? items.sort(cmp) : items.slice().sort(cmp)
   ```
 - **Non-array iterables (Set, Map.values/keys, generic iterables):** use `Array.from(it)` instead of
   `[...it]`. `Array.from` has optimized fast paths for builtin iterables and is faster on large

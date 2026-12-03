@@ -1027,7 +1027,7 @@ class LocalTimeFactory {
 
   sort(items: LocalTime[], dir: SortDirection = 'asc', opt: MutateOptions = {}): LocalTime[] {
     const cmp = comparators.by((lt: LocalTime) => lt.$date.valueOf(), { dir })
-    return opt.mutate ? items.sort(cmp) : items.toSorted(cmp)
+    return opt.mutate ? items.sort(cmp) : items.slice().sort(cmp)
   }
 
   minOrUndefined(items: readonly LocalTimeInputNullable[]): LocalTime | undefined {

@@ -198,7 +198,7 @@ export function _find<T>(items: readonly T[], predicate: AbortablePredicate<T>):
  * Use `Array.findLast` if you don't need to stop the iteration early.
  */
 export function _findLast<T>(items: readonly T[], predicate: AbortablePredicate<T>): T | undefined {
-  return _find(items.toReversed(), predicate)
+  return _find(items.slice().reverse(), predicate)
 }
 
 export function _takeWhile<T>(items: readonly T[], predicate: Predicate<T>): T[] {
@@ -208,7 +208,10 @@ export function _takeWhile<T>(items: readonly T[], predicate: Predicate<T>): T[]
 
 export function _takeRightWhile<T>(items: readonly T[], predicate: Predicate<T>): T[] {
   let proceed = true
-  return items.toReversed().filter((v, index) => (proceed &&= predicate(v, index)))
+  return items
+    .slice()
+    .reverse()
+    .filter((v, index) => (proceed &&= predicate(v, index)))
 }
 
 export function _dropWhile<T>(items: readonly T[], predicate: Predicate<T>): T[] {
@@ -219,7 +222,8 @@ export function _dropWhile<T>(items: readonly T[], predicate: Predicate<T>): T[]
 export function _dropRightWhile<T>(items: readonly T[], predicate: Predicate<T>): T[] {
   let proceed = false
   return items
-    .toReversed()
+    .slice()
+    .reverse()
     .filter((v, index) => (proceed ||= !predicate(v, index)))
     .reverse()
 }

@@ -730,7 +730,7 @@ class LocalDateFactory {
       return a.compare(b) * mod
     }
 
-    return opt.mutate ? items.sort(cmp) : items.toSorted(cmp)
+    return opt.mutate ? items.sort(cmp) : items.slice().sort(cmp)
   }
 
   /**

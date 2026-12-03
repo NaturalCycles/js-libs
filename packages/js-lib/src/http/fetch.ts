@@ -1,5 +1,6 @@
 /// <reference lib="dom" preserve="true" />
 
+import { abortSignalTimeoutOrUndefined } from '../abort.js'
 import type { HttpRequestErrorData } from '../error/error.model.js'
 import type { NumberOfMilliseconds } from '../types.js'
 import type { HttpMethod } from './http.model.js'
@@ -30,7 +31,7 @@ export async function _fetch<T = unknown>(url: string, opt: FetchOptions = {}): 
         ...init,
         method,
         // A fresh signal per attempt, as a timed-out signal stays aborted
-        signal: timeout ? AbortSignal.timeout(timeout) : undefined,
+        signal: abortSignalTimeoutOrUndefined(timeout),
       })
       if (res.ok) {
         const text = await res.text()

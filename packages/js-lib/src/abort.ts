@@ -39,7 +39,26 @@ export function createAbortableSignal(): AbortableSignal {
 export function abortSignalTimeoutOrUndefined(
   ms: NumberOfMilliseconds | undefined,
 ): AbortSignal | undefined {
-  return ms ? AbortSignal.timeout(ms) : undefined
+  return ms ? abortSignalTimeout(ms) : undefined
+}
+
+/**
+ * Returns an AbortSignal that aborts after `ms` with a "TimeoutError" DOMException.
+ * Uses native `AbortSignal.timeout()` when available, falls back to a polyfill.
+ */
+export function abortSignalTimeout(ms: NumberOfMilliseconds): AbortSignal {
+  // AbortSignal.timeout needs Chrome 103+ / Safari 16+, below our browser floor (Chrome 110, iOS 16.7),
+  // but Fetcher calls it on every request and browsers like iOS 15 still visit our sites
+  return typeof AbortSignal.timeout === 'function'
+    ? AbortSignal.timeout(ms)
+    : polyfilledAbortSignalTimeout(ms)
+}
+
+export function polyfilledAbortSignalTimeout(ms: NumberOfMilliseconds): AbortSignal {
+  const ac = new AbortController()
+  // Same reason as the native one, Fetcher tells a timeout from an abort by its name
+  setTimeout(() => ac.abort(new DOMException('signal timed out', 'TimeoutError')), ms)
+  return ac.signal
 }
 
 /**

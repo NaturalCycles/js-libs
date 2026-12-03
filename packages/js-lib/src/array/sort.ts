@@ -77,7 +77,7 @@ export function _sortBy<T, COMPARE_TYPE extends string | number>(
   opt: SortOptions = {},
 ): T[] {
   const cmp = comparators.by(mapper, opt)
-  return opt.mutate ? items.sort(cmp) : items.toSorted(cmp)
+  return opt.mutate ? items.sort(cmp) : items.slice().sort(cmp)
 }
 
 /**
