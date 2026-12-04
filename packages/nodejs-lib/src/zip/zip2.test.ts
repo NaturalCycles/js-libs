@@ -93,6 +93,26 @@ it('should auto-decompress zstd, gzip and plain buffers', async () => {
   expect(zip2.autoDecompressSync(plain).buffer).toBe(plain.buffer)
 })
 
+it('should auto-decompress zstd, gzip and plain buffers asynchronously', async () => {
+  const s = '{"a":"abcd1234$%^"}'
+  const plain = Buffer.from(s)
+
+  expect(await zip2.autoDecompressToString(await zip2.zstdCompress(s))).toBe(s)
+  expect(await zip2.autoDecompressToString(await zip2.gzip(s))).toBe(s)
+  expect(await zip2.autoDecompressToString(plain)).toBe(s)
+  expect(await zip2.autoDecompressToString(new Uint8Array(0))).toBe('')
+  expect((await zip2.autoDecompress(plain)).buffer).toBe(plain.buffer)
+})
+
+it('should reject when auto-decompressing corrupted zstd or gzip buffers asynchronously', async () => {
+  const zsted = zip2.zstdCompressSync('abcd1234$%^')
+  const truncatedZstd = zsted.subarray(0, zsted.length - 4)
+  const corruptedGzip = Buffer.from([0x1f, 0x8b, 1, 2, 3])
+
+  await expect(zip2.autoDecompress(truncatedZstd)).rejects.toThrow('unexpected end of file')
+  await expect(zip2.autoDecompress(corruptedGzip)).rejects.toThrow('unknown compression method')
+})
+
 it('should auto-decompress only the bytes of a plain Uint8Array view', () => {
   const s = '{"a":1}'
   const view = new Uint8Array(Buffer.from(`xx${s}yy`)).subarray(2, 2 + s.length)

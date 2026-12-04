@@ -44,8 +44,21 @@ class Zip2 {
     return zlib.inflateSync(buf)
   }
 
+  async autoDecompressToString(buf: Uint8Array): Promise<string> {
+    return (await this.autoDecompress(buf)).toString()
+  }
+
   autoDecompressToStringSync(buf: Uint8Array): string {
     return this.autoDecompressSync(buf).toString()
+  }
+
+  /**
+   * Detects zstd or gzip from the first bytes and decompresses. Returns any other buffer unchanged.
+   */
+  async autoDecompress(buf: Uint8Array): Promise<Buffer> {
+    if (this.isZstdBuffer(buf)) return await zstdDecompressAsync(buf)
+    if (this.isGzipBuffer(buf)) return await gunzipAsync(buf)
+    return Buffer.from(buf.buffer, buf.byteOffset, buf.byteLength)
   }
 
   autoDecompressSync(buf: Uint8Array): Buffer {
