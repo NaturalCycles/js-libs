@@ -24,5 +24,3 @@ publicHoistPattern:
 trustLockfile: true
 trustPolicyExcludePrune: true
 trustPolicy: no-downgrade
-trustPolicyExclude:
-  - tsrs
