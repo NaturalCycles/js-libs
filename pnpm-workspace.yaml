@@ -14,8 +14,8 @@ autoDedupe: true
 engineStrict: true
 lockfile:
   includeResolutionSettings: true
-auditConfig:
-  ignoreGhsas:
+audit:
+  ignore:
     - GHSA-h755-8qp9-cq85
     - GHSA-67mh-4wv8-2f99
 ignoreWorkspaceCycles: true
