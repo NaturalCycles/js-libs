@@ -27,7 +27,7 @@
     "typescript": "catalog:",
     "express": "^5",
     "fastify": "^5",
-    "helmet": "^8",
+    "helmet": "^9",
     "nanoid": "^6"
   },
   "exports": {
