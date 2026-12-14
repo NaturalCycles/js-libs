@@ -20,8 +20,9 @@
   "devDependencies": {
     "@naturalcycles/dev-lib": "workspace:*",
     "@types/node": "catalog:",
-    "typescript": "catalog:",
-    "firebase-admin": "^14"
+    "firebase-admin": "^14",
+    "google-auth-library": "^11",
+    "typescript": "catalog:"
   },
   "exports": {
     ".": "./dist/index.js"

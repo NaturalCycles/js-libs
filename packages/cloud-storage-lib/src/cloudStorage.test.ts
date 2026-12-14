@@ -1,12 +1,14 @@
 import http from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { CRC32C, IdempotencyStrategy } from '@google-cloud/storage'
-import type { File, Storage } from '@google-cloud/storage'
+import type { File, Storage, StorageOptions } from '@google-cloud/storage'
+import { PassThroughClient } from 'google-auth-library'
 import type { Mock } from 'vitest'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { CloudStorage } from './cloudStorage.js'
 
-// Creating a client makes no requests, and the fake GCS server below does not check credentials,
+// Creating a client makes no requests, and the clients that make requests to the fake GCS server
+// below use PassThroughClient, which does not look up credentials,
 // so no credentials are needed in these tests
 
 it('should create a client that retries uploads up to 10 times by default', async () => {
@@ -65,7 +67,7 @@ it('should upload getFileWriteStream in chunks of writeStreamChunkSize', () => {
 
 it('should retry a saveFile upload that fails with 503, and send the whole content again', async () => {
   const gcs = await startFakeGcs({ failures: 1 })
-  const storage = await CloudStorage.create({ apiEndpoint: gcs.apiEndpoint, projectId: 'p' })
+  const storage = await CloudStorage.create(gcs.storageOptions)
 
   await storage.saveFile('b', 'a/1', Buffer.from(FILE_CONTENT))
 
@@ -78,7 +80,7 @@ it('should retry a saveFile upload that fails with 503, and send the whole conte
 
 it('should send the custom metadata of saveFile with the upload', async () => {
   const gcs = await startFakeGcs({ failures: 0 })
-  const storage = await CloudStorage.create({ apiEndpoint: gcs.apiEndpoint, projectId: 'p' })
+  const storage = await CloudStorage.create(gcs.storageOptions)
 
   await storage.saveFile('b', 'a/1', Buffer.from(FILE_CONTENT), {
     metadata: { contentHash: 'abc' },
@@ -91,8 +93,7 @@ it('should send the custom metadata of saveFile with the upload', async () => {
 it('should stop retrying a saveFile upload after maxRetries when GCS keeps returning 503', async () => {
   const gcs = await startFakeGcs({ failures: Infinity })
   const storage = await CloudStorage.create({
-    apiEndpoint: gcs.apiEndpoint,
-    projectId: 'p',
+    ...gcs.storageOptions,
     retryOptions: { maxRetries: 2 },
   })
 
@@ -105,8 +106,7 @@ it('should stop retrying a saveFile upload after maxRetries when GCS keeps retur
 it('should stop retrying a read after maxRetries when GCS keeps returning 503', async () => {
   const gcs = await startFakeGcs({ failures: Infinity })
   const storage = await CloudStorage.create({
-    apiEndpoint: gcs.apiEndpoint,
-    projectId: 'p',
+    ...gcs.storageOptions,
     retryOptions: { maxRetries: 2 },
   })
 
@@ -124,7 +124,7 @@ interface FakeGcsRequest {
 
 async function startFakeGcs(opt: {
   failures: number
-}): Promise<{ apiEndpoint: string; requests: FakeGcsRequest[] }> {
+}): Promise<{ storageOptions: StorageOptions; requests: FakeGcsRequest[] }> {
   const requests: FakeGcsRequest[] = []
   const crc32c = new CRC32C()
   crc32c.update(Buffer.from(FILE_CONTENT))
@@ -155,7 +155,12 @@ async function startFakeGcs(opt: {
   })
 
   const { port } = server.address() as AddressInfo
-  return { apiEndpoint: `http://localhost:${port}`, requests }
+  const storageOptions: StorageOptions = {
+    apiEndpoint: `http://localhost:${port}`,
+    projectId: 'p',
+    authClient: new PassThroughClient(),
+  }
+  return { storageOptions, requests }
 }
 
 /**
