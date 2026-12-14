@@ -1,10 +1,13 @@
-import { IdempotencyStrategy } from '@google-cloud/storage'
+import http from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { CRC32C, IdempotencyStrategy } from '@google-cloud/storage'
 import type { File, Storage } from '@google-cloud/storage'
 import type { Mock } from 'vitest'
-import { expect, it, vi } from 'vitest'
+import { expect, it, onTestFinished, vi } from 'vitest'
 import { CloudStorage } from './cloudStorage.js'
 
-// Creating a client makes no requests, so no credentials are needed in these tests
+// Creating a client makes no requests, and the fake GCS server below does not check credentials,
+// so no credentials are needed in these tests
 
 it('should create a client that retries uploads up to 10 times by default', async () => {
   const { storage } = await CloudStorage.create()
@@ -59,6 +62,101 @@ it('should upload getFileWriteStream in chunks of writeStreamChunkSize', () => {
 
   expect(createWriteStream).toHaveBeenCalledExactlyOnceWith({ chunkSize: writeStreamChunkSize })
 })
+
+it('should retry a saveFile upload that fails with 503, and send the whole content again', async () => {
+  const gcs = await startFakeGcs({ failures: 1 })
+  const storage = await CloudStorage.create({ apiEndpoint: gcs.apiEndpoint, projectId: 'p' })
+
+  await storage.saveFile('b', 'a/1', Buffer.from(FILE_CONTENT))
+
+  expect(gcs.requests).toMatchObject([
+    { uploadType: 'multipart', status: 503 },
+    { uploadType: 'multipart', status: 200 },
+  ])
+  expect(gcs.requests.every(r => r.body.includes(FILE_CONTENT))).toBe(true)
+})
+
+it('should send the custom metadata of saveFile with the upload', async () => {
+  const gcs = await startFakeGcs({ failures: 0 })
+  const storage = await CloudStorage.create({ apiEndpoint: gcs.apiEndpoint, projectId: 'p' })
+
+  await storage.saveFile('b', 'a/1', Buffer.from(FILE_CONTENT), {
+    metadata: { contentHash: 'abc' },
+  })
+
+  expect(gcs.requests).toHaveLength(1)
+  expect(gcs.requests[0]!.body).toContain('{"metadata":{"contentHash":"abc"}}')
+})
+
+it('should stop retrying a saveFile upload after maxRetries when GCS keeps returning 503', async () => {
+  const gcs = await startFakeGcs({ failures: Infinity })
+  const storage = await CloudStorage.create({
+    apiEndpoint: gcs.apiEndpoint,
+    projectId: 'p',
+    retryOptions: { maxRetries: 2 },
+  })
+
+  await expect(storage.saveFile('b', 'a/1', Buffer.from(FILE_CONTENT))).rejects.toThrow(
+    'Service Unavailable',
+  )
+  expect(gcs.requests).toHaveLength(3)
+})
+
+it('should stop retrying a read after maxRetries when GCS keeps returning 503', async () => {
+  const gcs = await startFakeGcs({ failures: Infinity })
+  const storage = await CloudStorage.create({
+    apiEndpoint: gcs.apiEndpoint,
+    projectId: 'p',
+    retryOptions: { maxRetries: 2 },
+  })
+
+  await expect(storage.getFileMetadata('b', 'a/1')).rejects.toThrow('Service Unavailable')
+  expect(gcs.requests).toHaveLength(3)
+})
+
+const FILE_CONTENT = 'some file content'
+
+interface FakeGcsRequest {
+  uploadType: string | null
+  status: number
+  body: string
+}
+
+async function startFakeGcs(opt: {
+  failures: number
+}): Promise<{ apiEndpoint: string; requests: FakeGcsRequest[] }> {
+  const requests: FakeGcsRequest[] = []
+  const crc32c = new CRC32C()
+  crc32c.update(Buffer.from(FILE_CONTENT))
+
+  const server = http.createServer(async (req, res) => {
+    const chunks: Buffer[] = []
+    for await (const chunk of req) chunks.push(chunk)
+
+    const status = requests.length < opt.failures ? 503 : 200
+    requests.push({
+      uploadType: new URL(req.url!, 'http://localhost').searchParams.get('uploadType'),
+      status,
+      body: Buffer.concat(chunks).toString(),
+    })
+
+    const responseBody =
+      status === 503
+        ? { error: { code: 503, message: 'Service Unavailable' } }
+        : { name: 'a/1', bucket: 'b', crc32c: crc32c.toString() }
+    res.writeHead(status, { 'content-type': 'application/json' })
+    res.end(JSON.stringify(responseBody))
+  })
+
+  await new Promise<void>(resolve => server.listen(0, resolve))
+  onTestFinished(() => {
+    server.closeAllConnections()
+    server.close()
+  })
+
+  const { port } = server.address() as AddressInfo
+  return { apiEndpoint: `http://localhost:${port}`, requests }
+}
 
 /**
  * Only the part of Storage that getFileWriteStream calls.
