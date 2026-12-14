@@ -70,6 +70,7 @@ export class Pipeline<T = unknown> {
   private destination?: NodeJS.WritableStream
   private readableLimit?: Integer
 
+  // oxlint-disable-next-line no-unused-private-class-members
   private objectMode: boolean
   private abortableSignal = createAbortableSignal()
 

@@ -38,6 +38,7 @@ export class FirestoreShardedReadable<T extends ObjectWithId = any>
   private cursorByShard: StringMap = {}
   private queryIsRunningByShard: StringMap<boolean> = {}
 
+  // oxlint-disable-next-line no-unused-private-class-members
   private paused = false
   private done = false
   private doneShards = new Set<PositiveInteger>()
@@ -231,6 +232,7 @@ export class FirestoreShardedReadable<T extends ObjectWithId = any>
     }
   }
 
+  // oxlint-disable-next-line no-unused-private-class-members
   private _getNextShardAndMove(): PositiveInteger {
     const shard = this.nextShard
     this.nextShard = shard === SHARDS ? 1 : shard + 1
