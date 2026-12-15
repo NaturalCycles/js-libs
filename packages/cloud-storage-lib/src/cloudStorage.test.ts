@@ -114,6 +114,32 @@ it('should stop retrying a read after maxRetries when GCS keeps returning 503', 
   expect(gcs.requests).toHaveLength(3)
 })
 
+it('should stop retrying after maxRetries when a custom retryableErrorFn retries every error', async () => {
+  const gcs = await startFakeGcs({ failures: Infinity })
+  const storage = await CloudStorage.create({
+    ...gcs.storageOptions,
+    retryOptions: { maxRetries: 2, retryableErrorFn: () => true },
+  })
+
+  await expect(storage.saveFile('b', 'a/1', Buffer.from(FILE_CONTENT))).rejects.toThrow(
+    'Service Unavailable',
+  )
+  expect(gcs.requests).toHaveLength(3)
+})
+
+it('should not retry an error that a custom retryableErrorFn does not retry', async () => {
+  const gcs = await startFakeGcs({ failures: 1 })
+  const storage = await CloudStorage.create({
+    ...gcs.storageOptions,
+    retryOptions: { retryableErrorFn: () => false },
+  })
+
+  await expect(storage.saveFile('b', 'a/1', Buffer.from(FILE_CONTENT))).rejects.toThrow(
+    'Service Unavailable',
+  )
+  expect(gcs.requests).toHaveLength(1)
+})
+
 const FILE_CONTENT = 'some file content'
 
 interface FakeGcsRequest {

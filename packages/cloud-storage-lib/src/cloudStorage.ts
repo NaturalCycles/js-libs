@@ -130,6 +130,8 @@ export class CloudStorage implements CommonStorage {
     const { Storage, IdempotencyStrategy, RETRYABLE_ERR_FN_DEFAULT } =
       await import('@google-cloud/storage')
     const maxRetries = storageOptions.retryOptions?.maxRetries ?? 10
+    const retryableErrorFn =
+      storageOptions.retryOptions?.retryableErrorFn ?? RETRYABLE_ERR_FN_DEFAULT
 
     return new Storage({
       ...storageOptions,
@@ -141,12 +143,11 @@ export class CloudStorage implements CommonStorage {
         // last-write-wins to unique paths, so retrying is always safe. RetryAlways also
         // enables retries (with `maxRetries` above) for these uploads.
         idempotencyStrategy: IdempotencyStrategy.RetryAlways,
+        ...storageOptions.retryOptions,
         retryableErrorFn: err =>
           // The count is missing only in the resumable and AsyncRetry loops,
           // because their errors do not come from a gaxios retry. Those loops have their own limits.
-          (err.config?.retryConfig?.currentRetryAttempt ?? 0) < maxRetries &&
-          RETRYABLE_ERR_FN_DEFAULT(err),
-        ...storageOptions.retryOptions,
+          (err.config?.retryConfig?.currentRetryAttempt ?? 0) < maxRetries && retryableErrorFn(err),
       },
     })
   }
