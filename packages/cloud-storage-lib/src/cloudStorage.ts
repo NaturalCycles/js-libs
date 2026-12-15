@@ -127,12 +127,16 @@ export class CloudStorage implements CommonStorage {
   }
 
   private static async createStorage(storageOptions: StorageOptions = {}): Promise<Storage> {
-    const { Storage, IdempotencyStrategy } = await import('@google-cloud/storage')
+    const { Storage, IdempotencyStrategy, RETRYABLE_ERR_FN_DEFAULT } =
+      await import('@google-cloud/storage')
+    const maxRetries = storageOptions.retryOptions?.maxRetries ?? 10
+    const retryableErrorFn =
+      storageOptions.retryOptions?.retryableErrorFn ?? RETRYABLE_ERR_FN_DEFAULT
 
     return new Storage({
       ...storageOptions,
       retryOptions: {
-        maxRetries: 10, // default is 3
+        maxRetries, // default is 3
         // By default (RetryConditional) the SDK does NOT retry object writes unless an
         // `ifGenerationMatch` precondition is set — so `save()` silently disables retries and
         // a single ECONNRESET throws "Retry limit exceeded" immediately. Our writes are
@@ -140,6 +144,10 @@ export class CloudStorage implements CommonStorage {
         // enables retries (with `maxRetries` above) for these uploads.
         idempotencyStrategy: IdempotencyStrategy.RetryAlways,
         ...storageOptions.retryOptions,
+        retryableErrorFn: err =>
+          // The count is missing only in the resumable and AsyncRetry loops,
+          // because their errors do not come from a gaxios retry. Those loops have their own limits.
+          (err.config?.retryConfig?.currentRetryAttempt ?? 0) < maxRetries && retryableErrorFn(err),
       },
     })
   }
@@ -252,6 +260,7 @@ export class CloudStorage implements CommonStorage {
       .bucket(bucketName)
       .file(filePath)
       .save(content, {
+        resumable: false,
         metadata: opt.metadata && { metadata: opt.metadata },
       })
   }

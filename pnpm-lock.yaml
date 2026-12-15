@@ -431,6 +431,9 @@ importers:
       firebase-admin:
         specifier: ^14
         version: 14.6.0(supports-color@7.2.0)
+      google-auth-library:
+        specifier: ^11
+        version: 11.4.0(supports-color@7.2.0)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
