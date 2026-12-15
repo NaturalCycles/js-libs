@@ -1,4 +1,5 @@
 import os from 'node:os'
+import { inspect } from 'node:util'
 import { AsyncManager } from '@naturalcycles/js-lib'
 import { consoleLogger } from '@naturalcycles/js-lib/log'
 import type { CommonLogger } from '@naturalcycles/js-lib/log'
@@ -45,6 +46,7 @@ const { DEBUG_RUN_SCRIPT } = process.env
  * - No need to add `void`
  * - No need to add `.then(() => process.exit()` (e.g to close DB connections)
  * - No need to add `.catch(err => { console.error(err); process.exit(1) })`
+ * - console.* prints objects 4 levels deep instead of 2, so it shows the errors of a nested AggregateError
  *
  * This function is kept light, dependency-free, exported separately.
  *
@@ -53,6 +55,7 @@ const { DEBUG_RUN_SCRIPT } = process.env
 export function runScript(fn: (...args: any[]) => any, opt: RunScriptOptions = {}): void {
   checkAndlogEnvironment()
   setGlobalStringifyFunction(inspectStringifyFn)
+  inspect.defaultOptions.depth = 4
 
   const { logger = consoleLogger, noExit, registerUncaughtExceptionHandlers = true } = opt
 

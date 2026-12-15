@@ -127,7 +127,7 @@ it('should reject on the first mapper error in the default THROW_IMMEDIATELY mod
 `)
 })
 
-it('should reject with an AggregateError after all items in THROW_AGGREGATED mode and summarize stats', async () => {
+it('should reject with the only error after all items in THROW_AGGREGATED mode and summarize stats', async () => {
   let stats: TransformMapStats
   const data: Item[] = _range(1, 5).map(n => ({ id: String(n) }))
   const data2: Item[] = []
@@ -140,13 +140,8 @@ it('should reject with an AggregateError after all items in THROW_AGGREGATED mod
       })
       .map(async r => void data2.push(r))
       .run(),
-    AggregateError,
   )
-  expect(_stringify(err)).toMatchInlineSnapshot(`
-    "AggregateError: transformMap2 resulted in 1 error(s)
-    1 error(s):
-    1. Error: my error"
-  `)
+  expect(_stringify(err)).toMatchInlineSnapshot(`"Error: my error"`)
 
   expect(data2).toEqual(data.filter(r => r.id !== '3'))
 

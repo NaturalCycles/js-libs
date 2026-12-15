@@ -16,6 +16,7 @@ export interface PMapOptions {
    * @default ErrorMode.THROW_IMMEDIATELY
    *
    * When set to THROW_AGGREGATED, instead of stopping when a promise rejects, it will wait for all the promises to settle and then reject with an Aggregated error.
+   * When only one promise rejected - it rejects with that error itself, not wrapped in an AggregateError.
    *
    * When set to SUPPRESS - will ignore errors and return results from successful operations.
    * When in SUPPRESS - errors are still logged via the `logger` (which defaults to consoleLogger).
@@ -110,7 +111,7 @@ export async function pMap<IN, OUT>(
           isSettled = true
           const r = ret.filter(r => r !== SKIP) as OUT[]
           if (errors.length) {
-            reject(new AggregateError(errors, `pMap resulted in ${errors.length} error(s)`))
+            reject(aggregateErrors(errors))
           } else {
             resolve(r)
           }
@@ -192,7 +193,7 @@ async function pMap1<IN, OUT>(
   }
 
   if (errors.length) {
-    throw new AggregateError(errors, `pMap resulted in ${errors.length} error(s)`)
+    throw aggregateErrors(errors)
   }
 
   return ret
@@ -229,8 +230,14 @@ async function pMapAll<IN, OUT>(
   }
 
   if (errors.length) {
-    throw new AggregateError(errors, `pMap resulted in ${errors.length} error(s)`)
+    throw aggregateErrors(errors)
   }
 
   return ret
+}
+
+// An AggregateError of a single error hides that error, e.g. when util.inspect prints a nested one
+function aggregateErrors(errors: Error[]): Error {
+  if (errors.length === 1) return errors[0]!
+  return new AggregateError(errors, `pMap resulted in ${errors.length} error(s)`)
 }

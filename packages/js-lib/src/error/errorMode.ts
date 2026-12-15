@@ -11,6 +11,7 @@ export enum ErrorMode {
 
   /**
    * Don't throw on errors, but collect them and throw as AggregateError in the end.
+   * A single collected error is thrown as is, not wrapped in an AggregateError.
    */
   THROW_AGGREGATED = 'THROW_AGGREGATED',
 

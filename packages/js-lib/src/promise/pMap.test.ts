@@ -206,6 +206,18 @@ it('should reject with an AggregateError of all errors with THROW_AGGREGATED', a
   `)
 })
 
+it('should reject with the error itself, not an AggregateError, when only one item fails with THROW_AGGREGATED', async () => {
+  const errorMode = ErrorMode.THROW_AGGREGATED
+  const oneErrorInput = [[20, 2], [() => Promise.reject(new Error('foo'))], [30, 1]]
+
+  // serial, infinite and limited concurrency
+  for (const concurrency of [1, Infinity, 2]) {
+    await expect(
+      pMap(oneErrorInput, mapper, { concurrency, errorMode }),
+    ).rejects.toThrowErrorMatchingInlineSnapshot(`[Error: foo]`)
+  }
+})
+
 it('should resolve with the successful results, dropping mapper errors, with SUPPRESS', async () => {
   const errorMode = ErrorMode.SUPPRESS
 

@@ -248,7 +248,9 @@ export function transformMap<IN = any, OUT = IN>(
       logErrorStats(true)
       await callOnDone()
 
-      if (collectedErrors.length) {
+      if (collectedErrors.length === 1) {
+        cb(collectedErrors[0])
+      } else if (collectedErrors.length) {
         cb(
           new AggregateError(
             collectedErrors,

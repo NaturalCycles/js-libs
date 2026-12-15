@@ -180,10 +180,12 @@ export function transformMapSync<IN = any, OUT = IN>(
 
         // emit Aggregated error
         cb(
-          new AggregateError(
-            collectedErrors,
-            `transformMapSync resulted in ${collectedErrors.length} error(s)`,
-          ),
+          collectedErrors.length === 1
+            ? collectedErrors[0]
+            : new AggregateError(
+                collectedErrors,
+                `transformMapSync resulted in ${collectedErrors.length} error(s)`,
+              ),
         )
       } else {
         // emit no error
