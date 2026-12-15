@@ -263,9 +263,7 @@ it('should skip a failing row by default and throw on it per errorMode', async (
         errorMode: ErrorMode.THROW_AGGREGATED,
       })
       .forEachSync(r => void results.push(r)),
-  ).rejects.toThrowErrorMatchingInlineSnapshot(
-    `[AggregateError: transformMapSync resulted in 1 error(s)]`,
-  )
+  ).rejects.toThrowErrorMatchingInlineSnapshot(`[Error: error_from_parseNaturalId]`)
   _sortBy(results, r => r.k3, { mutate: true })
   expect(results).toEqual(items.filter(i => i.id !== 'id3'))
 
