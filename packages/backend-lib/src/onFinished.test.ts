@@ -2,10 +2,15 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 import { createServer } from 'node:http'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { expect, it } from 'vitest'
+import { AsyncManager } from '@naturalcycles/js-lib'
+import { afterEach, expect, it } from 'vitest'
 import { onFinished } from './onFinished.js'
 
 type Handler = (req: IncomingMessage, res: ServerResponse) => void
+
+afterEach(() => {
+  AsyncManager.reset()
+})
 
 it('should call the listener after the response finishes, in the async context of the caller', async () => {
   const als = new AsyncLocalStorage<string>()
@@ -89,6 +94,32 @@ it('should call the listener with an error when the client aborts the request', 
     async url => {
       await expect(fetch(url, { signal: ac.signal })).rejects.toThrow('This operation was aborted')
       expect(await promise).toMatchObject({ code: 'ERR_STREAM_PREMATURE_CLOSE' })
+    },
+  )
+})
+
+it('should call the listeners after one that throws, and report its error to AsyncManager', async () => {
+  const als = new AsyncLocalStorage<string>()
+  const lastListener = Promise.withResolvers<void>()
+  const reported = Promise.withResolvers<[Error, string?]>()
+  AsyncManager.onError(err => reported.resolve([err, als.getStore()]))
+
+  await withServer(
+    (_req, res) => {
+      als.run('ctx', () =>
+        onFinished(res, () => {
+          throw new Error('listener failed')
+        }),
+      )
+      onFinished(res, () => lastListener.resolve())
+      res.end('ok')
+    },
+    async url => {
+      await fetch(url)
+      await lastListener.promise
+      const [err, store] = await reported.promise
+      expect(err.message).toBe('listener failed')
+      expect(store).toBe('ctx')
     },
   )
 })
