@@ -70,6 +70,26 @@ it('should return the same instance regardless of options key order', () => {
   expect(a).toBe(b)
 })
 
+it('should evict the oldest formatter when the cache of a method is full', () => {
+  const first = Intl2.ListFormat('en-x-first', {})
+  let last = first
+  for (let i = 0; i < 1000; i++) {
+    last = Intl2.ListFormat(`en-x-key${i}`, {})
+  }
+
+  expect(Intl2.ListFormat('en-x-key999', {})).toBe(last)
+  expect(Intl2.ListFormat('en-x-first', {})).not.toBe(first)
+})
+
+it('should not evict formatters of other methods', () => {
+  const dateTimeFormat = Intl2.DateTimeFormat('en-x-kept', {})
+  for (let i = 0; i < 1001; i++) {
+    Intl2.PluralRules(`en-x-key${i}`, {})
+  }
+
+  expect(Intl2.DateTimeFormat('en-x-kept', {})).toBe(dateTimeFormat)
+})
+
 it('should expose the native Intl as an escape hatch', () => {
   expect(Intl2.Intl).toBe(Intl)
   expect(Intl2.Intl.getCanonicalLocales('EN-us')).toEqual(['en-US'])

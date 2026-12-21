@@ -1,7 +1,12 @@
 import { _Memo } from '../decorators/memo.decorator.js'
+import type { MemoCache } from '../decorators/memo.util.js'
+import { BoundedMemoCache } from '../decorators/memo.util.js'
 import type { AnyObject, IANATimezone } from '../types.js'
 
 // oxlint-disable no-restricted-globals
+
+// A formatter takes ~20 KB, so a full cache of one method takes ~20 MB
+const MAX_FORMATTERS_PER_METHOD = 1000
 
 /**
  * Returns cached Intl.* formatters, because they are known to be
@@ -12,8 +17,10 @@ import type { AnyObject, IANATimezone } from '../types.js'
  * Methods accept non-optional arguments consciously,
  * to be able to cache them better. Just pass {} for options.
  *
- * The cache is never evicted, it grows with each unique combination of arguments.
- * Don't pass unbounded dynamic values (e.g arbitrary user input) as locales or options.
+ * Each method caches up to 1000 formatters, one per unique combination of arguments.
+ * When the cache is full, a new formatter evicts the oldest one.
+ * Don't pass unbounded dynamic values (e.g arbitrary user input) as locales or options:
+ * they evict the formatters that are in use, and an invalid locale throws a RangeError.
  */
 class MemoizedIntl {
   /**
@@ -25,7 +32,7 @@ class MemoizedIntl {
    *
    * Intl.Locale is not wrapped consciously: it was benchmarked and does NOT benefit from memoization.
    * It's cheap to create (~1.3µs raw vs ~0.2µs cache hit, so ~1µs saved), while its tag often comes
-   * from runtime data (e.g request language), which would grow the never-evicted cache unboundedly.
+   * from runtime data (e.g request language), which would fill the cache with single-use entries.
    * Use `new Intl2.Intl.Locale(tag)` instead.
    */
   readonly Intl = Intl
@@ -55,7 +62,7 @@ class MemoizedIntl {
     return Intl.supportedValuesOf('timeZone') as IANATimezone[]
   }
 
-  @_Memo({ cacheKeyFn: intlCacheKeyFn })
+  @_Memo({ cacheKeyFn: intlCacheKeyFn, cacheFactory: intlCacheFactory })
   DateTimeFormat(
     locales: Intl.LocalesArgument,
     options: Intl.DateTimeFormatOptions,
@@ -63,7 +70,7 @@ class MemoizedIntl {
     return new Intl.DateTimeFormat(locales, options)
   }
 
-  @_Memo({ cacheKeyFn: intlCacheKeyFn })
+  @_Memo({ cacheKeyFn: intlCacheKeyFn, cacheFactory: intlCacheFactory })
   RelativeTimeFormat(
     locales: Intl.LocalesArgument,
     options: Intl.RelativeTimeFormatOptions,
@@ -71,7 +78,7 @@ class MemoizedIntl {
     return new Intl.RelativeTimeFormat(locales, options)
   }
 
-  @_Memo({ cacheKeyFn: intlCacheKeyFn })
+  @_Memo({ cacheKeyFn: intlCacheKeyFn, cacheFactory: intlCacheFactory })
   DurationFormat(
     locales: Intl.LocalesArgument,
     options: Intl.DurationFormatOptions,
@@ -79,7 +86,7 @@ class MemoizedIntl {
     return new Intl.DurationFormat(locales, options)
   }
 
-  @_Memo({ cacheKeyFn: intlCacheKeyFn })
+  @_Memo({ cacheKeyFn: intlCacheKeyFn, cacheFactory: intlCacheFactory })
   NumberFormat(
     locales: Intl.LocalesArgument,
     options: Intl.NumberFormatOptions,
@@ -87,22 +94,22 @@ class MemoizedIntl {
     return new Intl.NumberFormat(locales, options)
   }
 
-  @_Memo({ cacheKeyFn: intlCacheKeyFn })
+  @_Memo({ cacheKeyFn: intlCacheKeyFn, cacheFactory: intlCacheFactory })
   Collator(locales: Intl.LocalesArgument, options: Intl.CollatorOptions): Intl.Collator {
     return new Intl.Collator(locales, options)
   }
 
-  @_Memo({ cacheKeyFn: intlCacheKeyFn })
+  @_Memo({ cacheKeyFn: intlCacheKeyFn, cacheFactory: intlCacheFactory })
   PluralRules(locales: Intl.LocalesArgument, options: Intl.PluralRulesOptions): Intl.PluralRules {
     return new Intl.PluralRules(locales, options)
   }
 
-  @_Memo({ cacheKeyFn: intlCacheKeyFn })
+  @_Memo({ cacheKeyFn: intlCacheKeyFn, cacheFactory: intlCacheFactory })
   ListFormat(locales: Intl.LocalesArgument, options: Intl.ListFormatOptions): Intl.ListFormat {
     return new Intl.ListFormat(locales, options)
   }
 
-  @_Memo({ cacheKeyFn: intlCacheKeyFn })
+  @_Memo({ cacheKeyFn: intlCacheKeyFn, cacheFactory: intlCacheFactory })
   DisplayNames(
     locales: Intl.LocalesArgument,
     options: Intl.DisplayNamesOptions,
@@ -110,7 +117,7 @@ class MemoizedIntl {
     return new Intl.DisplayNames(locales, options)
   }
 
-  @_Memo({ cacheKeyFn: intlCacheKeyFn })
+  @_Memo({ cacheKeyFn: intlCacheKeyFn, cacheFactory: intlCacheFactory })
   Segmenter(locales: Intl.LocalesArgument, options: Intl.SegmenterOptions): Intl.Segmenter {
     return new Intl.Segmenter(locales, options)
   }
@@ -125,6 +132,10 @@ export const Intl2 = new MemoizedIntl()
  * Options keys are serialized in sorted order, so that `{ a, b }` and `{ b, a }` share one cache key.
  * Passing a keys array as replacer works, because Intl options are flat objects.
  */
+function intlCacheFactory(): MemoCache {
+  return new BoundedMemoCache(MAX_FORMATTERS_PER_METHOD)
+}
+
 function intlCacheKeyFn([locales, options]: [Intl.LocalesArgument, AnyObject]): string {
   return JSON.stringify(localesKey(locales)) + JSON.stringify(options, Object.keys(options).sort())
 }

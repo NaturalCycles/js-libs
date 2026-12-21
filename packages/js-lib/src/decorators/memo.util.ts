@@ -126,6 +126,44 @@ export class MapMemoCache<KEY = any, VALUE = any> implements MemoCache<KEY, VALU
 }
 
 /**
+ * MemoCache that holds at most `maxSize` entries.
+ * When it is full, a new entry evicts the oldest one (by insertion order).
+ * Use it when cache keys can come from unbounded input, e.g a user-provided value.
+ *
+ * It is not an LRU cache: a hit does not make the entry newer,
+ * so a hit costs the same as in MapMemoCache.
+ */
+export class BoundedMemoCache<KEY = any, VALUE = any> implements MemoCache<KEY, VALUE> {
+  constructor(private maxSize: number) {}
+
+  private m = new Map<KEY, VALUE>()
+
+  has(k: KEY): boolean {
+    return this.m.has(k)
+  }
+
+  get(k: KEY): VALUE {
+    return this.m.get(k)!
+  }
+
+  set(k: KEY, v: VALUE): void {
+    if (this.m.size >= this.maxSize && !this.m.has(k)) {
+      // Map iterates in insertion order, so the first key is the oldest
+      this.m.delete(this.m.keys().next().value!)
+    }
+    this.m.set(k, v)
+  }
+
+  delete(k: KEY): void {
+    this.m.delete(k)
+  }
+
+  clear(): void {
+    this.m.clear()
+  }
+}
+
+/**
  * Implementation of AsyncMemoCache backed by a synchronous Map.
  * The default cache of `@_AsyncMemo`: in-memory, never expires.
  * For an **async** backed cache (Redis, Datastore) use another implementation.
