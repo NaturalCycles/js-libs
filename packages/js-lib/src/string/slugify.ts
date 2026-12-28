@@ -83,17 +83,15 @@ function removeMootSeparators(s: string, separator: string): string {
 }
 
 function decamelize(s: string): string {
-  return (
-    s
-      // Separate capitalized words.
-      .replaceAll(/([A-Z]{2,})(\d+)/g, '$1 $2')
-      .replaceAll(/([a-z\d]+)([A-Z]{2,})/g, '$1 $2')
+  return s
+    // Separate capitalized words.
+    .replaceAll(/([A-Z]{2,})(\d+)/g, '$1 $2')
+    .replaceAll(/([a-z\d]+)([A-Z]{2,})/g, '$1 $2')
 
-      .replaceAll(/([a-z\d])([A-Z])/g, '$1 $2')
-      // `[a-rt-z]` matches all lowercase characters except `s`.
-      // This avoids matching plural acronyms like `APIs`.
-      .replaceAll(/([A-Z]+)([A-Z][a-rt-z\d]+)/g, '$1 $2')
-  )
+    .replaceAll(/([a-z\d])([A-Z])/g, '$1 $2')
+    // `[a-rt-z]` matches all lowercase characters except `s`.
+    // This avoids matching plural acronyms like `APIs`.
+    .replaceAll(/([A-Z]+)([A-Z][a-rt-z\d]+)/g, '$1 $2')
 }
 
 // based on: https://github.com/sindresorhus/escape-string-regexp/

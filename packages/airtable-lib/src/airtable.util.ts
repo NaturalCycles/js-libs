@@ -18,15 +18,13 @@ export function sortAirtableBase<BASE extends AnyObject>(base: BASE): BASE {
 }
 
 function sortObjectKeys<T extends AnyObject>(o: T): T {
-  return (
-    Object.keys(o)
-      .sort()
-      // oxlint-disable-next-line unicorn/no-array-reduce
-      .reduce((r, k) => {
-        r[k as keyof T] = o[k]
-        return r
-      }, {} as T)
-  )
+  return Object.keys(o)
+    .sort()
+    // oxlint-disable-next-line unicorn/no-array-reduce
+    .reduce((r, k) => {
+      r[k as keyof T] = o[k]
+      return r
+    }, {} as T)
 }
 
 export function isArrayOfAttachments(v: any): v is AirtableAttachment[] {

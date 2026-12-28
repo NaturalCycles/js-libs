@@ -163,13 +163,11 @@ export class DatastoreDB extends BaseCommonDB implements CommonDB {
     )
     const rows: any[] = r[0]
 
-    return (
-      rows
-        .map(r => this.mapId<ROW>(r))
-        // Seems like datastore .get() method doesn't return items properly sorted by input ids, so we gonna sort them here
-        // same ids are not expected here
-        .sort(idComparator)
-    )
+    return rows
+      .map(r => this.mapId<ROW>(r))
+      // Seems like datastore .get() method doesn't return items properly sorted by input ids, so we gonna sort them here
+      // same ids are not expected here
+      .sort(idComparator)
   }
 
   override async multiGet<ROW extends ObjectWithId>(

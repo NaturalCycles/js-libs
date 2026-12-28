@@ -37,16 +37,14 @@ export function normalizeStack(s: string): string {
   // at /Users/kirill/Idea/js-lib/src/promise/pRetry.test.ts:118:36
   // at file:///Users/kirill/Idea/js-lib/node_modules/@vitest/runner/dist/index.js:174:14
 
-  return (
-    s
-      .replaceAll(/\(\/.*\/(.*):.*:.*\)/gm, '$1')
-      // .replaceAll(/file:\/\/(.*)\/node_modules\/(.*):.*:.*$/gm, '$2')
-      .replaceAll(/.*at (?:async )?\/.*/gm, '')
-      .replaceAll(/.*\/node_modules\/.*/gm, '')
-      .split('\n')
-      .filter(Boolean)
-      .join('\n')
-  )
+  return s
+    .replaceAll(/\(\/.*\/(.*):.*:.*\)/gm, '$1')
+    // .replaceAll(/file:\/\/(.*)\/node_modules\/(.*):.*:.*$/gm, '$2')
+    .replaceAll(/.*at (?:async )?\/.*/gm, '')
+    .replaceAll(/.*\/node_modules\/.*/gm, '')
+    .split('\n')
+    .filter(Boolean)
+    .join('\n')
 }
 
 export function expectWithMessage(

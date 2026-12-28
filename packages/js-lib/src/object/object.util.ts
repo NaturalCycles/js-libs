@@ -499,13 +499,11 @@ export function _invertMap<K, V>(m: ReadonlyMap<K, V>): Map<V, K> {
  * _get(obj, 'unknown.path') // undefined
  */
 export function _get<T extends AnyObject>(obj = {} as T, path = ''): unknown {
-  return (
-    path
-      .replaceAll(/\[([^\]]+)]/g, '.$1')
-      .split('.')
-      // oxlint-disable-next-line unicorn/no-array-reduce
-      .reduce((o, p) => o?.[p], obj)
-  )
+  return path
+    .replaceAll(/\[([^\]]+)]/g, '.$1')
+    .split('.')
+    // oxlint-disable-next-line unicorn/no-array-reduce
+    .reduce((o, p) => o?.[p], obj)
 }
 
 type Many<T> = T | readonly T[]

@@ -64,12 +64,10 @@ export class DatastoreKeyValueDB implements CommonKeyValueDB {
     // `select v` doesn't work for some reason
     const q = DBQuery.create<KVObject>(table).limit(limit || 0)
 
-    return (
-      this.db
-        .streamQuery(q)
-        // .on('error', err => stream.emit('error', err))
-        .mapSync(r => r.v)
-    )
+    return this.db
+      .streamQuery(q)
+      // .on('error', err => stream.emit('error', err))
+      .mapSync(r => r.v)
   }
 
   streamEntries(table: string, limit?: number): Pipeline<KeyValueDBTuple> {
